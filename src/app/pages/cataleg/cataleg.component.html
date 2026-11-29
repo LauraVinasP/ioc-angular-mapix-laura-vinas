@@ -1,0 +1,16 @@
+<h2 id="titol-cataleg">Rutes</h2>
+
+<app-barra-filtres (filtresCanviats)="actualitzaFiltres($event)" />
+
+<section class="zona-llista" aria-labelledby="titol-cataleg">
+  @if (carregant()) {
+    <p class="estat-carrega" role="status">Carregant rutes…</p>
+  } @else if (error()) {
+    <div class="banner-error" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" (click)="reintentar()">Reintentar</button>
+    </div>
+  } @else {
+    <app-llista-ruta [rutes]="rutes()" (selecciona)="seleccionaRuta($event)" />
+  }
+</section>

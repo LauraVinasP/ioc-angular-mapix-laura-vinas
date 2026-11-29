@@ -3,63 +3,27 @@
 <header class="capcalera">
   <h1>{{ appName }}</h1>
   <p>Rutes d'aventura per a petits exploradors</p>
+
+  <nav class="menu" aria-label="Navegació principal">
+    <a routerLink="/rutes" routerLinkActive="actiu" ariaCurrentWhenActive="page">Rutes</a>
+    <a routerLink="/admin/nova" routerLinkActive="actiu" ariaCurrentWhenActive="page">Nova ruta</a>
+    <a routerLink="/sobre" routerLinkActive="actiu" ariaCurrentWhenActive="page">Sobre Mapix</a>
+    <a routerLink="/login" routerLinkActive="actiu" ariaCurrentWhenActive="page">Entrar</a>
+  </nav>
 </header>
 
+<nav class="molles" aria-label="Fil d'Ariadna">
+  <a routerLink="/rutes">Inici</a>
+  @for (molla of molles(); track molla.url; let ultima = $last) {
+    <span aria-hidden="true">›</span>
+    @if (ultima) {
+      <span aria-current="page">{{ molla.text }}</span>
+    } @else {
+      <a [routerLink]="molla.url">{{ molla.text }}</a>
+    }
+  }
+</nav>
+
 <main id="contingut-principal" class="app-container" tabindex="-1">
-  <app-barra-filtres (filtresCanviats)="actualitzaFiltres($event)" />
-    <app-nova-ruta />
-
-  <div class="contingut">
-        <section class="zona-llista" aria-labelledby="titol-llista">
-      <h2 id="titol-llista">Rutes</h2>
-
-      @if (carregant()) {
-        <p class="estat-carrega" role="status">Carregant rutes…</p>
-      } @else if (error()) {
-        <div class="banner-error" role="alert">
-          <p>{{ error() }}</p>
-          <button type="button" (click)="reintentar()">Reintentar</button>
-        </div>
-      } @else {
-        <app-llista-ruta
-          [rutes]="rutesFiltrades"
-          [rutaSeleccionadaId]="rutaSeleccionada?.id ?? null"
-          (selecciona)="seleccionaRuta($event)"
-        />
-      }
-    </section>
-
-    <aside class="detall" aria-labelledby="titol-detall" aria-live="polite">
-      <h2 id="titol-detall">Detall de la ruta</h2>
-
-      @if (rutaSeleccionada) {
-        <h3>{{ rutaSeleccionada.nom }}</h3>
-        <p class="nom-real">{{ rutaSeleccionada.nomReal }}</p>
-        <p>{{ rutaSeleccionada.descripcio }}</p>
-
-        <dl>
-          <dt>Comarca</dt>
-          <dd>{{ rutaSeleccionada.comarca }}</dd>
-          <dt>Temàtica</dt>
-          <dd>{{ rutaSeleccionada.tematica }}</dd>
-          <dt>Dificultat</dt>
-          <dd>{{ rutaSeleccionada.dificultat }}</dd>
-          <dt>Distància</dt>
-          <dd>{{ rutaSeleccionada.distanciaKm }} km</dd>
-          <dt>Publicada</dt>
-          <dd>
-            <time [attr.datetime]="rutaSeleccionada.dataPublicacio">
-              {{ rutaSeleccionada.dataPublicacio | date: 'dd/MM/yyyy' }}
-            </time>
-          </dd>
-        </dl>
-
-        <button type="button" (click)="tancaDetall()">Tancar detall</button>
-      } @else {
-        <p>Selecciona una ruta per veure'n el detall.</p>
-      }
-    </aside>
-  </div>
+  <router-outlet />
 </main>
-
-<router-outlet></router-outlet>

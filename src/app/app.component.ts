@@ -1,14 +1,23 @@
-import { NovaRutaComponent } from './components/nova-ruta/nova-ruta.component';
-import { Component, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { DatePipe } from '@angular/common';
-import { FiltresRuta, Ruta } from './models/ruta.model';
-import { RutesService } from './services/rutes.service';
-import { BarraFiltresComponent } from './components/barra-filtres/barra-filtres.component';
-import { LlistaRutaComponent } from './components/llista-ruta/llista-ruta.component';
+import { Component, computed, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
+
+interface Molla {
+  text: string;
+  url: string;
+}
+
+const NOMS: Record<string, string> = {
+  rutes: 'Rutes',
+  login: 'Entrar',
+  sobre: 'Sobre Mapix',
+  admin: 'Administració',
+  nova: 'Nova ruta',
+};
 
 @Component({
-  imports: [RouterOutlet, DatePipe, BarraFiltresComponent, LlistaRutaComponent, NovaRutaComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-root',
   styleUrl: './app.component.scss',
   templateUrl: './app.component.html',
@@ -17,38 +26,24 @@ export class App {
   protected readonly title = signal('ioc-angular-mapix-laura-vinas');
   public appName = 'Mapix';
 
-  private rutesService = inject(RutesService);
+  private router = inject(Router);
 
-  // Estats que venen del servei
-  readonly carregant = this.rutesService.carregant;
-  readonly error = this.rutesService.error;
-  filtres: FiltresRuta = { text: '', comarca: 'Totes' };
-  rutaSeleccionada: Ruta | null = null;
-  
-  constructor() {
-    this.rutesService.cercar(this.filtres);
-  }
+  // URL actual que s'actualitza a cada navegació
+  private url = toSignal(
+    this.router.events.pipe(
+      filter(e => e instanceof NavigationEnd),
+      map(e => (e as NavigationEnd).urlAfterRedirects)
+    ),
+    { initialValue: this.router.url }
+  );
 
-  // El servei ja retorna les rutes filtrades i adaptades
-  get rutesFiltrades(): Ruta[] {
-    return this.rutesService.rutes();
-  }
-
-  actualitzaFiltres(filtres: FiltresRuta): void {
-      this.filtres = filtres;
-      this.rutaSeleccionada = null;
-      this.rutesService.cercar(filtres);
-  }
-
-  reintentar(): void {
-    this.rutesService.reintentar();
-  }
-
-  seleccionaRuta(ruta: Ruta): void {
-    this.rutaSeleccionada = ruta;
-  }
-
-  tancaDetall(): void {
-    this.rutaSeleccionada = null;
-  }
+  // Fil d'Ariadna, un tros per cada part de la URL
+  readonly molles = computed<Molla[]>(() => {
+    const parts = this.url().split('?')[0].split('/').filter(p => p);
+    let acumulat = '';
+    return parts.map(part => {
+      acumulat += '/' + part;
+      return { text: NOMS[part] ?? 'Ruta ' + part, url: acumulat };
+    });
+  });
 }
