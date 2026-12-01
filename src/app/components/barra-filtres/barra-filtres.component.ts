@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { distinctUntilChanged, filter, map } from 'rxjs';
@@ -33,6 +33,17 @@ export class BarraFiltresComponent {
 
   get text() {
     return this.form.controls.text;
+  }
+
+  //Omplim el formulari amb els criteris rebuts de l'API
+  @Input() set filtresInicials(filtres: FiltresRuta) {
+    this.form.setValue(
+      {
+        text: filtres.text,
+        comarca: filtres.comarca,
+      },
+      { emitEvent: false }
+    );
   }
 
   constructor() {

@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { FiltresRuta, Ruta } from '../../models/ruta.model';
+import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Comarca, FiltresRuta, Ruta } from '../../models/ruta.model';
 import { RutesService } from '../../services/rutes.service';
 import { BarraFiltresComponent } from '../../components/barra-filtres/barra-filtres.component';
 import { LlistaRutaComponent } from '../../components/llista-ruta/llista-ruta.component';
@@ -14,6 +15,7 @@ import { LlistaRutaComponent } from '../../components/llista-ruta/llista-ruta.co
 export class CatalegComponent {
   private rutesService = inject(RutesService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   readonly rutes = this.rutesService.rutes;
   readonly carregant = this.rutesService.carregant;
@@ -21,12 +23,25 @@ export class CatalegComponent {
   filtres: FiltresRuta = { text: '', comarca: 'Totes' };
 
   constructor() {
-    this.rutesService.cercar(this.filtres);
+    // La URL és la font de veritat: cada canvi dels queryParams llança la cerca
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      this.filtres = {
+        text: params.get('text') ?? '',
+        comarca: (params.get('comarca') as Comarca | null) ?? 'Totes',
+      };
+      this.rutesService.cercar(this.filtres);
+    });
   }
 
+  // Navegació programàtica: guarda els filtres a la URL
   actualitzaFiltres(filtres: FiltresRuta): void {
-    this.filtres = filtres;
-    this.rutesService.cercar(filtres);
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        text: filtres.text || null,
+        comarca: filtres.comarca === 'Totes' ? null : filtres.comarca,
+      },
+    });
   }
 
   reintentar(): void {

@@ -1,6 +1,6 @@
 <h2 id="titol-cataleg">Rutes</h2>
 
-<app-barra-filtres (filtresCanviats)="actualitzaFiltres($event)" />
+<app-barra-filtres [filtresInicials]="filtres" (filtresCanviats)="actualitzaFiltres($event)" />
 
 <section class="zona-llista" aria-labelledby="titol-cataleg">
   @if (carregant()) {
