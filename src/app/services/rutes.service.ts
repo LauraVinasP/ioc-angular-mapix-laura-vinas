@@ -60,6 +60,12 @@ export class RutesService {
         );
     }
 
+    obtenirRuta(id: string): Observable<Ruta> {
+        return this.http.get<RutaApi>(`${this.url}/${id}`).pipe(
+            map(adaptarRuta)
+        );
+    }
+
     // POST: crea una ruta i l'afegeix al llistat
     crearRuta(nova: Omit<Ruta, 'id'>): Observable<Ruta> {
         return this.http.post<RutaApi>(this.url, nova).pipe(

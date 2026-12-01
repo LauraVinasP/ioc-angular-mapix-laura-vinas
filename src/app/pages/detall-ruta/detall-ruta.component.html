@@ -1,1 +1,41 @@
-<p>detall-ruta works!</p>
+<a routerLink="/rutes" class="tornar">← Tornar a les rutes</a>
+
+@if (ruta() === undefined) {
+  <p role="status">Carregant ruta…</p>
+} @else if (ruta() === null) {
+  <p role="alert">No s'ha trobat aquesta ruta.</p>
+} @else {
+  @let r = ruta()!;
+
+  <h2>{{ r.nom }}</h2>
+
+  <nav class="pestanyes" aria-label="Seccions del detall">
+    @for (p of pestanyes; track p.id) {
+      <a
+        [routerLink]="[]"
+        [queryParams]="{ tab: p.id }"
+        [class.activa]="tab() === p.id"
+        [attr.aria-current]="tab() === p.id ? 'page' : null"
+      >{{ p.text }}</a>
+    }
+  </nav>
+
+  <section class="contingut-pestanya">
+    @switch (tab()) {
+      @case ('aventura') {
+        <p><strong>Temàtica:</strong> {{ r.tematica }}</p>
+        <p>{{ r.descripcio }}</p>
+      }
+      @case ('recorregut') {
+        <p><strong>Nom real:</strong> {{ r.nomReal }}</p>
+        <p><strong>Comarca:</strong> {{ r.comarca }}</p>
+        <p><strong>Distància:</strong> {{ r.distanciaKm }} km</p>
+      }
+      @case ('dades') {
+        <p><strong>Dificultat:</strong> {{ r.dificultat }}</p>
+        <p><strong>Publicada:</strong> {{ r.dataPublicacio | date: 'dd/MM/yyyy' }}</p>
+        <p><strong>Destacada:</strong> {{ r.destacada ? 'Sí' : 'No' }}</p>
+      }
+    }
+  </section>
+}

@@ -1,0 +1,22 @@
+.pestanyes {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  border-bottom: 2px solid #2f4a2a;
+
+  a {
+    padding: 0.4rem 0.8rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a.activa {
+    background: #2f4a2a;
+    color: #fff;
+    border-radius: 6px 6px 0 0;
+  }
+
+  a:focus-visible {
+    outline: 3px solid #245bff;
+  }
+}
