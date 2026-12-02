@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Ruta } from '../../models/ruta.model';
 import { EtiquetaRutaComponent } from '../etiqueta-ruta/etiqueta-ruta.component';
@@ -9,6 +9,7 @@ import { EtiquetaRutaComponent } from '../etiqueta-ruta/etiqueta-ruta.component'
   selector: 'app-targeta-ruta',
   styleUrl: './targeta-ruta.component.scss',
   templateUrl: './targeta-ruta.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 
 export class TargetaRutaComponent {

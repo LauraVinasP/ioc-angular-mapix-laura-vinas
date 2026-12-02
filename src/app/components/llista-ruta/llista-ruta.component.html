@@ -1,19 +1,15 @@
-<p class="comptador" role="status" aria-live="polite">
-    {{ rutes.length }} {{ rutes.length === 1 ? 'ruta trobada' : 'rutes trobades' }}
-</p>
+<p class="comptador" aria-live="polite">{{ rutes.length }} rutes trobades</p>
 
-@if (rutes.length > 0) {
-    <ul class="llista">
-        @for (ruta of rutes; track ruta.id) {
-            <li>
-                <app-targeta-ruta
-                    [ruta]="ruta"
-                    [seleccionada]="ruta.id === rutaSeleccionadaId"
-                    (selecciona)="propagaSeleccio($event)"
-                ></app-targeta-ruta>
-            </li>
-        }
-    </ul>
+@if (rutes.length === 0) {
+  <p>No hi ha cap ruta amb aquests filtres.</p>
 } @else {
-    <p class="sense-resultats">No hi ha cap ruta que coincideixi amb els filtres aplicats.</p>
+  <cdk-virtual-scroll-viewport itemSize="230" class="viewport">
+    <div *cdkVirtualFor="let ruta of rutes; trackBy: perId" class="fila">
+      <app-targeta-ruta
+        [ruta]="ruta"
+        [seleccionada]="ruta.id === rutaSeleccionadaId"
+        (selecciona)="propagaSeleccio($event)"
+      />
+    </div>
+  </cdk-virtual-scroll-viewport>
 }

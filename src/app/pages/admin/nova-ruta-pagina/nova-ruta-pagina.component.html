@@ -1,3 +1,9 @@
 <h2>Nova ruta</h2>
 <p>Zona d'administració: només hi poden entrar usuaris que han iniciat sessió.</p>
-<app-nova-ruta />
+@defer (on idle) {
+  <app-nova-ruta />
+} @placeholder {
+  <p>Preparant el formulari…</p>
+} @loading (minimum 300ms) {
+  <p role="status">Carregant el formulari…</p>
+}
