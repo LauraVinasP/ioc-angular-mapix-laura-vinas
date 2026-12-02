@@ -1,1 +1,24 @@
-<p>login works!</p>
+<h2>Entrar</h2>
+
+@if (auth.autenticat()) {
+  <p>Has iniciat sessió com <strong>{{ auth.usuari() }}</strong>.</p>
+  <button type="button" (click)="surt()">Tancar sessió</button>
+} @else {
+  <form class="login" [formGroup]="form" (ngSubmit)="entra()" novalidate>
+    <div class="camp">
+      <label for="usuari">Usuari</label>
+      <input id="usuari" type="text" formControlName="usuari" autocomplete="username" />
+    </div>
+
+    <div class="camp">
+      <label for="contrasenya">Contrasenya</label>
+      <input id="contrasenya" type="password" formControlName="contrasenya" autocomplete="current-password" />
+    </div>
+
+    @if (error()) {
+      <p class="error" role="alert">Usuari o contrasenya incorrectes.</p>
+    }
+
+    <button type="submit">Entrar</button>
+  </form>
+}
